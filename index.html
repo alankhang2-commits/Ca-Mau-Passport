@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Ca Mau Passport</title>
+  <style>
+    :root{--accent:#0b7;--dark:#0b3;--muted:#666}
+    *{box-sizing:border-box}
+    body{font-family:Inter,system-ui,Segoe UI,Roboto,Arial;line-height:1.5;margin:0;color:#222}
+    header{background:linear-gradient(90deg,#003d2f,#0b7);color:#fff;padding:18px}
+    .container{max-width:1100px;margin:18px auto;padding:0 16px}
+    nav{display:flex;gap:12px;align-items:center}
+    nav a{color:rgba(255,255,255,0.95);text-decoration:none;padding:8px 10px;border-radius:8px}
+    nav a:hover{background:rgba(255,255,255,0.06)}
+    .brand{font-weight:700;font-size:20px;margin-right:12px}
+
+    /* layout */
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+    .card{border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 6px 18px rgba(10,10,10,0.06)}
+    .card img{width:100%;height:220px;object-fit:cover;display:block}
+    .card .body{padding:12px}
+    .pill{display:inline-block;padding:6px 10px;border-radius:999px;background:#eef; font-size:13px}
+
+    /* pages */
+    main>section{display:none}
+    main>section.active{display:block}
+    h1,h2{margin:6px 0}
+    .hero{display:flex;gap:18px;align-items:center}
+    .hero .left{flex:1}
+    .news-list,.reviews{display:flex;flex-direction:column;gap:12px}
+    .news-item{padding:12px;border-radius:10px;background:#fff}
+    .small{font-size:13px;color:var(--muted)}
+
+    /* forms */
+    form{background:#fff;padding:14px;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.06)}
+    label{display:block;margin-top:8px;font-weight:600}
+    input,textarea,select{width:100%;padding:10px;margin-top:6px;border-radius:8px;border:1px solid #ddd}
+    button{margin-top:10px;padding:10px 12px;border-radius:10px;border:0;background:var(--accent);color:#012;font-weight:700;cursor:pointer}
+    .rating{display:flex;gap:6px;margin-top:6px}
+    .rating label{font-weight:400}
+
+    footer{padding:18px;text-align:center;color:#666}
+
+    @media(max-width:920px){.grid{grid-template-columns:repeat(2,1fr)}.card img{height:160px}}
+    @media(max-width:600px){.grid{grid-template-columns:1fr}.hero{flex-direction:column}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <nav>
+        <div class="brand">Ca Mau Passport</div>
+        <a href="#/">Trang chủ</a>
+        <a href="#/danh-muc">Danh mục</a>
+        <a href="#/tin-tuc">Tin tức</a>
+        <a href="#/hop-tac">Hợp tác</a>
+        <a href="#/danh-gia">Đánh giá</a>
+        <a href="#/lien-he">Liên hệ</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- HOME -->
+    <section id="home" class="active">
+      <div class="hero">
+        <div class="left">
+          <h1>Khám phá Cà Mau cùng Ca Mau Passport</h1>
+          <p class="small">Tổng hợp 12 điểm đến, tin tức du lịch mới nhất và các tour hợp tác. Mở trang điểm đến để xem ảnh và nội dung chi tiết.</p>
+          <div style="margin-top:12px"><span class="pill">Mới</span> <span class="pill">Sự kiện</span></div>
+        </div>
+        <img src="https://via.placeholder.com/420x240?text=Ca+Mau+Passport" alt="Ca Mau" style="border-radius:12px;height:160px">
+      </div>
+
+      <h2 style="margin-top:18px">12 Điểm đến nổi bật</h2>
+      <div id="dest-list" class="grid"></div>
+    </section>
+
+    <!-- CATEGORIES -->
+    <section id="categories">
+      <h1>Danh mục</h1>
+      <p class="small">Lọc theo: Thiên nhiên, Văn hoá, Biển &amp; đảo, Ẩm thực</p>
+      <div class="grid" id="category-grid"></div>
+    </section>
+
+    <!-- DESTINATION DETAIL (dynamic) -->
+    <section id="destination-detail">
+      <button onclick="goHome()" style="margin-bottom:8px">← Quay lại</button>
+      <div id="detail-card" class="card">
+        <img id="detail-img" src="" alt="">
+        <div class="body">
+          <h2 id="detail-title"></h2>
+          <p id="detail-content"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- NEWS -->
+    <section id="news">
+      <h1>Tin tức & Sự kiện</h1>
+      <div class="news-list" id="news-list"></div>
+    </section>
+
+    <!-- COOPERATE -->
+    <section id="cooperate">
+      <h1>Hợp tác với chúng tôi</h1>
+      <form id="cooperate-form" onsubmit="submitCoop(event)">
+        <label>Loại hình hợp tác</label>
+        <select id="coop-type" required>
+          <option value="tour">Tour du lịch</option>
+          <option value="product">Sản phẩm địa phương</option>
+          <option value="other">Khác</option>
+        </select>
+        <label>Họ và tên</label>
+        <input id="coop-name" required />
+        <label>Email</label>
+        <input id="coop-email" type="email" required />
+        <label>Số điện thoại</label>
+        <input id="coop-phone" required />
+        <label>Tên công ty</label>
+        <input id="coop-company" />
+        <label>Địa chỉ</label>
+        <input id="coop-address" />
+        <label>Nội dung</label>
+        <textarea id="coop-message" rows="5" required></textarea>
+        <button type="submit">Gửi hợp tác</button>
+      </form>
+    </section>
+
+    <!-- REVIEWS -->
+    <section id="reviews">
+      <h1>Đánh giá</h1>
+      <div class="reviews" id="reviews-list"></div>
+      <form id="review-form" onsubmit="addReview(event)">
+        <label>Họ và tên</label>
+        <input id="rev-name" required />
+        <label>Bình luận</label>
+        <textarea id="rev-text" rows="3" required></textarea>
+
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px">
+          <div>
+            <label>Vị trí</label>
+            <select id="rev-location" required>
+              <option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option>
+            </select>
+          </div>
+          <div>
+            <label>Giá</label>
+            <select id="rev-price" required>
+              <option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option>
+            </select>
+          </div>
+          <div>
+            <label>Không gian</label>
+            <select id="rev-space" required>
+              <option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option>
+            </select>
+          </div>
+          <div>
+            <label>Chất lượng</label>
+            <select id="rev-quality" required>
+              <option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option>
+            </select>
+          </div>
+          <div style="grid-column:1 / -1">
+            <label>Dịch vụ</label>
+            <select id="rev-service" required>
+              <option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="submit">Gửi đánh giá</button>
+      </form>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact">
+      <h1>Liên hệ</h1>
+      <div style="display:grid;grid-template-columns:1fr 320px;gap:12px">
+        <form onsubmit="submitContact(event)">
+          <label>Tên</label>
+          <input id="c-name" required />
+          <label>Email</label>
+          <input id="c-email" type="email" required />
+          <label>Nội dung</label>
+          <textarea id="c-message" rows="4" required></textarea>
+          <button type="submit">Gửi</button>
+        </form>
+        <div style="padding:12px;background:#fff;border-radius:10px">
+          <h3>Thông tin</h3>
+          <p class="small">Email: hello@camau-passport.local<br>Điện thoại: 090-xxx-xxxx<br>Địa chỉ: Cà Mau</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="container">© Ca Mau Passport — Thiết kế mẫu. Lưu ý: thay nội dung/ảnh theo ảnh gốc của bạn.</div>
+  </footer>
+
+  <script>
+    // ====== Sample data for 12 destinations ======
+    const destinations = [
+      {id:'d1',title:'Điểm 1 - Thắng cảnh A',category:'Thiên nhiên',img:'https://via.placeholder.com/800x500?text=Điểm+1',content:'Nội dung chi tiết cho Điểm 1. Thêm mô tả, lịch sử, hướng dẫn và mẹo tham quan.'},
+      {id:'d2',title:'Điểm 2 - Thắng cảnh B',category:'Văn hoá',img:'https://via.placeholder.com/800x500?text=Điểm+2',content:'Nội dung chi tiết cho Điểm 2.'},
+      {id:'d3',title:'Điểm 3 - Bãi biển C',category:'Biển',img:'https://via.placeholder.com/800x500?text=Điểm+3',content:'Nội dung chi tiết cho Điểm 3.'},
+      {id:'d4',title:'Điểm 4 - Di tích D',category:'Văn hoá',img:'https://via.placeholder.com/800x500?text=Điểm+4',content:'Nội dung chi tiết cho Điểm 4.'},
+      {id:'d5',title:'Điểm 5 - Rừng ngập mặn E',category:'Thiên nhiên',img:'https://via.placeholder.com/800x500?text=Điểm+5',content:'Nội dung chi tiết cho Điểm 5.'},
+      {id:'d6',title:'Điểm 6 - Làng nghề F',category:'Văn hoá',img:'https://via.placeholder.com/800x500?text=Điểm+6',content:'Nội dung chi tiết cho Điểm 6.'},
+      {id:'d7',title:'Điểm 7 - Hòn đảo G',category:'Biển',img:'https://via.placeholder.com/800x500?text=Điểm+7',content:'Nội dung chi tiết cho Điểm 7.'},
+      {id:'d8',title:'Điểm 8 - Chợ đêm H',category:'Ẩm thực',img:'https://via.placeholder.com/800x500?text=Điểm+8',content:'Nội dung chi tiết cho Điểm 8.'},
+      {id:'d9',title:'Điểm 9 - Công viên I',category:'Thiên nhiên',img:'https://via.placeholder.com/800x500?text=Điểm+9',content:'Nội dung chi tiết cho Điểm 9.'},
+      {id:'d10',title:'Điểm 10 - Nhà cổ J',category:'Văn hoá',img:'https://via.placeholder.com/800x500?text=Điểm+10',content:'Nội dung chi tiết cho Điểm 10.'},
+      {id:'d11',title:'Điểm 11 - Lễ hội K',category:'Văn hoá',img:'https://via.placeholder.com/800x500?text=Điểm+11',content:'Nội dung chi tiết cho Điểm 11.'},
+      {id:'d12',title:'Điểm 12 - Mũi Cà Mau',category:'Thiên nhiên',img:'https://via.placeholder.com/800x500?text=Điểm+12',content:'Nội dung chi tiết cho Điểm 12.'}
+    ];
+
+    // sample news
+    const news = [
+      {id:1,title:'Sự kiện lễ hội đêm biển sắp tới',date:'2025-09-15',excerpt:'Lễ hội biển sẽ diễn ra tại Bãi biển X với nhiều hoạt động âm nhạc và ẩm thực.'},
+      {id:2,title:'Tour mới: Rừng ngập mặn trải nghiệm đêm',date:'2025-10-04',excerpt:'Tour khám phá hệ sinh thái rừng ngập mặn, ăn ngủ cùng dân địa phương.'}
+    ];
+
+    // reviews stored in-memory
+    const reviews = [
+      {name:'Nguyễn A',text:'Rất đáng để ghé thăm!',ratings:{location:5,price:4,space:5,quality:5,service:5}},
+      {name:'Trần B',text:'Dịch vụ tốt, hướng dẫn viên nhiệt tình.',ratings:{location:4,price:4,space:4,quality:4,service:5}}
+    ];
+
+    // ====== helpers ======
+    function el(tag,cls=''){const e=document.createElement(tag);if(cls)e.className=cls;return e}
+
+    function renderDestList(){
+      const list = document.getElementById('dest-list'); list.innerHTML='';
+      destinations.forEach(d=>{
+        const card = el('div','card');
+        card.innerHTML = `
+          <img src="${d.img}" alt="${d.title}">
+          <div class=\"body\">
+            <h3>${d.title}</h3>
+            <p class=\"small\">${d.category}</p>
+            <button onclick=\"openDetail('${d.id}')\">Xem chi tiết</button>
+          </div>`;
+        list.appendChild(card);
+      });
+    }
+
+    function renderCategories(){
+      const grid=document.getElementById('category-grid'); grid.innerHTML='';
+      const cats = [...new Set(destinations.map(d=>d.category))];
+      cats.forEach(cat=>{
+        const card = el('div','card');
+        card.innerHTML = `<div style=\"padding:14px\"><h3>${cat}</h3><p class=\"small\">Các địa điểm: ${destinations.filter(d=>d.category===cat).length}</p></div>`;
+        grid.appendChild(card);
+      });
+    }
+
+    function renderNews(){
+      const box=document.getElementById('news-list'); box.innerHTML='';
+      news.forEach(n=>{
+        const it = el('div','news-item');
+        it.innerHTML = `<strong>${n.title}</strong><div class=\"small\">${n.date}</div><p>${n.excerpt}</p>`;
+        box.appendChild(it);
+      });
+    }
+
+    function renderReviews(){
+      const box=document.getElementById('reviews-list'); box.innerHTML='';
+      reviews.forEach(r=>{
+        const it=el('div','news-item');
+        it.innerHTML=`<strong>${r.name}</strong><p>${r.text}</p>
+          <p class=\"small\">Vị trí: ${r.ratings.location}⭐ | Giá: ${r.ratings.price}⭐ | Không gian: ${r.ratings.space}⭐ | Chất lượng: ${r.ratings.quality}⭐ | Dịch vụ: ${r.ratings.service}⭐</p>`;
+        box.appendChild(it);
+      });
+    }
+
+    // simple router
+    function showSection(id){
+      document.querySelectorAll('main>section').forEach(s=>s.classList.remove('active'));
+      const sec=document.getElementById(id);
+      if(sec) sec.classList.add('active');
+    }
+
+    function router(){
+      const hash = location.hash.replace('#','') || '/';
+      if(hash === '/' || hash === '') return showSection('home');
+      if(hash.startsWith('/diem/')){ const parts = hash.split('/'); const id = parts[2]; openDetail(id); return; }
+      if(hash === '/danh-muc') return showSection('categories');
+      if(hash === '/tin-tuc') return showSection('news');
+      if(hash === '/hop-tac') return showSection('cooperate');
+      if(hash === '/danh-gia') return showSection('reviews');
+      if(hash === '/lien-he') return showSection('contact');
+      showSection('home');
+    }
+
+    function openDetail(id){
+      const d = destinations.find(x=>x.id===id);
+      if(!d) return alert('Không tìm thấy điểm đến');
+      document.getElementById('detail-img').src = d.img;
+      document.getElementById('detail-title').textContent = d.title;
+      document.getElementById('detail-content').textContent = d.content;
+      showSection('destination-detail');
+      history.replaceState(null,'',`#/diem/${d.id}`);
+    }
+
+    function goHome(){ history.replaceState(null,'','#/'); router(); }
+
+    // ====== form handlers ======
+    function submitCoop(e){
+      e.preventDefault();
+      const data = {
+        type: document.getElementById('coop-type').value,
+        name: document.getElementById('coop-name').value,
+        email: document.getElementById('coop-email').value,
+        phone: document.getElementById('coop-phone').value,
+        company: document.getElementById('coop-company').value,
+        address: document.getElementById('coop-address').value,
+        message: document.getElementById('coop-message').value
+      };
+      console.log('Hợp tác gửi:',data);
+      alert('Cảm ơn! Yêu cầu hợp tác đã được gửi. Chúng tôi sẽ liên hệ sớm.');
+      document.getElementById('cooperate-form').reset();
+    }
+
+    function addReview(e){
+      e.preventDefault();
+      const name = document.getElementById('rev-name').value.trim();
+      const text = document.getElementById('rev-text').value.trim();
+      const location = parseInt(document.getElementById('rev-location').value,10);
+      const price = parseInt(document.getElementById('rev-price').value,10);
+      const space = parseInt(document.getElementById('rev-space').value,10);
+      const quality = parseInt(document.getElementById('rev-quality').value,10);
+      const service = parseInt(document.getElementById('rev-service').value,10);
+
+      // basic validation
+      if(!name || !text || isNaN(location)||isNaN(price)||isNaN(space)||isNaN(quality)||isNaN(service)){
+        return alert('Vui lòng điền đủ họ tên, bình luận và chọn đánh giá cho tất cả tiêu chí.');
+      }
+
+      const newRev = {name,text,ratings:{location,price,space,quality,service}};
+      reviews.unshift(newRev);
+      renderReviews();
+      document.getElementById('review-form').reset();
+    }
+
+    function submitContact(e){
+      e.preventDefault();
+      alert('Cảm ơn! Chúng tôi đã nhận được thông tin liên hệ.');
+      e.target.reset();
+    }
+
+    // ====== initial render ======
+    window.addEventListener('hashchange',router);
+    document.addEventListener('DOMContentLoaded',()=>{
+      renderDestList(); renderCategories(); renderNews(); renderReviews(); router();
+    });
+  </script>
+</body>
+</html>
